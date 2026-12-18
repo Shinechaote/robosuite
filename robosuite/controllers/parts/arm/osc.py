@@ -104,6 +104,9 @@ class OperationalSpaceController(Controller):
         lite_physics (bool): Whether to optimize for mujoco forward and step calls to reduce total simulation overhead.
             Set to False to preserve backward compatibility with datasets collected in robosuite <= 1.4.1.
 
+        hold_ori_on_zero_delta (bool): Whether a delta action without rotation keeps the previous goal orientation, as in
+            robosuite <= 1.4.1, instead of setting it to the current orientation.
+
         **kwargs: Does nothing; placeholder to "sink" any additional arguments so that instantiating this controller
             via an argument dict that has additional extraneous arguments won't raise an error
 
@@ -136,6 +139,7 @@ class OperationalSpaceController(Controller):
         input_ref_frame="base",
         uncouple_pos_ori=True,
         lite_physics=True,
+        hold_ori_on_zero_delta=False,
         **kwargs,  # does nothing; used so no error raised when dict is passed with extra terms used previously
     ):
 
@@ -150,6 +154,7 @@ class OperationalSpaceController(Controller):
         )
         # Determine whether this is pos ori or just pos
         self.use_ori = control_ori
+        self.hold_ori_on_zero_delta = hold_ori_on_zero_delta
         # Determine whether we want to use delta or absolute values as inputs
         self.input_type = input_type
         assert self.input_type in ["delta", "absolute"], f"Input type must be delta or absolute, got: {self.input_type}"
@@ -258,7 +263,8 @@ class OperationalSpaceController(Controller):
             scaled_delta = self.scale_action(delta)
             self.goal_pos = self.compute_goal_pos(scaled_delta[0:3])
             if self.use_ori is True:
-                self.goal_ori = self.compute_goal_ori(scaled_delta[3:6])
+                if not self.hold_ori_on_zero_delta or np.any(scaled_delta[3:6]):
+                    self.goal_ori = self.compute_goal_ori(scaled_delta[3:6])
             else:
                 self.goal_ori = self.compute_goal_ori(np.zeros(3))
         # Else, interpret actions as absolute values

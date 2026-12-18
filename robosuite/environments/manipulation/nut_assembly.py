@@ -4,7 +4,7 @@ from collections import OrderedDict
 import numpy as np
 
 import robosuite.utils.transform_utils as T
-from robosuite.environments.manipulation.manipulation_env import ManipulationEnv
+from robosuite.environments.manipulation.single_arm_env import SingleArmEnv
 from robosuite.models.arenas import PegsArena
 from robosuite.models.objects import RoundNutObject, SquareNutObject
 from robosuite.models.tasks import ManipulationTask
@@ -12,7 +12,7 @@ from robosuite.utils.observables import Observable, sensor
 from robosuite.utils.placement_samplers import SequentialCompositeSampler, UniformRandomSampler
 
 
-class NutAssembly(ManipulationEnv):
+class NutAssembly(SingleArmEnv):
     """
     This class corresponds to the nut assembly task for a single robot arm.
 
@@ -178,7 +178,7 @@ class NutAssembly(ManipulationEnv):
         render_visual_mesh=True,
         render_gpu_device_id=-1,
         control_freq=20,
-        lite_physics=True,
+        lite_physics=False,
         horizon=1000,
         ignore_done=False,
         hard_reset=True,
@@ -566,7 +566,9 @@ class NutAssembly(ManipulationEnv):
         arm_prefixes = self._get_arm_prefixes(self.robots[0], include_robot_name=False)
         full_prefixes = self._get_arm_prefixes(self.robots[0])
 
-        sensors = [
+        # The relative sensors read the object pose from the cache, so it comes first
+        sensors = [nut_pos, nut_quat]
+        sensors += [
             self._get_rel_obj_eef_sensor(arm_pf, nut_name, f"{nut_name}_to_{full_pf}eef_pos", full_pf, modality)
             for arm_pf, full_pf in zip(arm_prefixes, full_prefixes)
         ]
@@ -574,10 +576,7 @@ class NutAssembly(ManipulationEnv):
             self._get_obj_eef_rel_quat_sensor(full_pf, nut_name, f"{nut_name}_to_{full_pf}eef_quat", modality)
             for full_pf in full_prefixes
         ]
-        names = [fn.__name__ for fn in sensors]
-
-        sensors += [nut_pos, nut_quat]
-        names += [f"{nut_name}_pos", f"{nut_name}_quat"]
+        names = [f"{nut_name}_pos", f"{nut_name}_quat"] + [fn.__name__ for fn in sensors[2:]]
 
         return sensors, names
 

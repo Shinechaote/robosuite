@@ -477,7 +477,7 @@ def get_size(size, size_max, size_min, default_max, default_min, rng=None):
         size_min (n-array): Array of numbers that define the custom min size from which to randomly sample
         default_max (n-array): Array of numbers that define the default max size from which to randomly sample
         default_min (n-array): Array of numbers that define the default min size from which to randomly sample
-        rng (None or np.random.RandomState): Random number generator to use. If None, will use np.random.default_rng()
+        rng (None or np.random.RandomState): Random number generator to use. If None, will use np.random
 
     Returns:
         np.array: size generated
@@ -486,7 +486,7 @@ def get_size(size, size_max, size_min, default_max, default_min, rng=None):
         ValueError: [Inconsistent array sizes]
     """
     if rng is None:
-        rng = np.random.default_rng()
+        rng = np.random
     if len(default_max) != len(default_min):
         raise ValueError(
             "default_max = {} and default_min = {}".format(str(default_max), str(default_min))

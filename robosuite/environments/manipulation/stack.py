@@ -2,7 +2,7 @@ from collections import OrderedDict
 
 import numpy as np
 
-from robosuite.environments.manipulation.manipulation_env import ManipulationEnv
+from robosuite.environments.manipulation.single_arm_env import SingleArmEnv
 from robosuite.models.arenas import TableArena
 from robosuite.models.objects import BoxObject
 from robosuite.models.tasks import ManipulationTask
@@ -12,7 +12,7 @@ from robosuite.utils.placement_samplers import UniformRandomSampler
 from robosuite.utils.transform_utils import convert_quat
 
 
-class Stack(ManipulationEnv):
+class Stack(SingleArmEnv):
     """
     This class corresponds to the stacking task for a single robot arm.
 
@@ -164,7 +164,7 @@ class Stack(ManipulationEnv):
         render_visual_mesh=True,
         render_gpu_device_id=-1,
         control_freq=20,
-        lite_physics=True,
+        lite_physics=False,
         horizon=1000,
         ignore_done=False,
         hard_reset=True,
@@ -464,12 +464,13 @@ class Stack(ManipulationEnv):
             arm_prefixes = self._get_arm_prefixes(self.robots[0], include_robot_name=False)
             full_prefixes = self._get_arm_prefixes(self.robots[0])
 
-            sensors = [cubeA_pos, cubeA_quat, cubeB_pos, cubeB_quat, cubeA_to_cubeB]
+            sensors = [cubeA_pos, cubeA_quat, cubeB_pos, cubeB_quat]
             sensors += [
                 self._get_obj_eef_sensor(full_pf, f"{cube}_pos", f"{arm_pf}gripper_to_{cube}", modality)
                 for arm_pf, full_pf in zip(arm_prefixes, full_prefixes)
                 for cube in ["cubeA", "cubeB"]
             ]
+            sensors.append(cubeA_to_cubeB)
             names = [s.__name__ for s in sensors]
 
             # Create observables

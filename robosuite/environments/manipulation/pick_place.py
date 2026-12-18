@@ -4,7 +4,7 @@ from collections import OrderedDict
 import numpy as np
 
 import robosuite.utils.transform_utils as T
-from robosuite.environments.manipulation.manipulation_env import ManipulationEnv
+from robosuite.environments.manipulation.single_arm_env import SingleArmEnv
 from robosuite.models.arenas import BinsArena
 from robosuite.models.objects import (
     BreadObject,
@@ -21,7 +21,7 @@ from robosuite.utils.observables import Observable, sensor
 from robosuite.utils.placement_samplers import SequentialCompositeSampler, UniformRandomSampler
 
 
-class PickPlace(ManipulationEnv):
+class PickPlace(SingleArmEnv):
     """
     This class corresponds to the pick place task for a single robot arm.
 
@@ -200,7 +200,7 @@ class PickPlace(ManipulationEnv):
         render_visual_mesh=True,
         render_gpu_device_id=-1,
         control_freq=20,
-        lite_physics=True,
+        lite_physics=False,
         horizon=1000,
         ignore_done=False,
         hard_reset=True,
@@ -672,7 +672,9 @@ class PickPlace(ManipulationEnv):
         arm_prefixes = self._get_arm_prefixes(self.robots[0], include_robot_name=False)
         full_prefixes = self._get_arm_prefixes(self.robots[0])
 
-        sensors = [
+        # The relative sensors read the object pose from the cache, so it comes first
+        sensors = [obj_pos, obj_quat]
+        sensors += [
             self._get_rel_obj_eef_sensor(arm_pf, obj_name, f"{obj_name}_to_{full_pf}eef_pos", full_pf, modality)
             for arm_pf, full_pf in zip(arm_prefixes, full_prefixes)
         ]
@@ -680,9 +682,7 @@ class PickPlace(ManipulationEnv):
             self._get_obj_eef_rel_quat_sensor(full_pf, obj_name, f"{obj_name}_to_{full_pf}eef_quat", modality)
             for full_pf in full_prefixes
         ]
-        names = [fn.__name__ for fn in sensors]
-        sensors += [obj_pos, obj_quat]
-        names += [f"{obj_name}_pos", f"{obj_name}_quat"]
+        names = [f"{obj_name}_pos", f"{obj_name}_quat"] + [fn.__name__ for fn in sensors[2:]]
 
         return sensors, names
 

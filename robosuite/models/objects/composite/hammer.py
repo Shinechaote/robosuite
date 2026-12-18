@@ -40,7 +40,7 @@ class HammerObject(CompositeObject):
 
         rgba_claw (4-array or None): If specified, sets handle rgba values
 
-        rng (self.rng.RandomState): Random number generator to use for sampling. If None, will use self.rng.default_rng()
+        rng (self.rng.RandomState): Random number generator to use for sampling. If None, will use np.random
 
     Raises:
         ValueError: [Invalid handle shape]
@@ -63,7 +63,7 @@ class HammerObject(CompositeObject):
         rng=None,
     ):
         if rng is None:
-            rng = np.random.default_rng()
+            rng = np.random
         self.rng = rng
         # Set name
         self._name = name

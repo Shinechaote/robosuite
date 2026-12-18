@@ -57,9 +57,7 @@ class PandaGripper(PandaGripperBase):
         )
         return self.current_action
 
-    @property
-    def speed(self):
-        return 0.2
+    speed = 0.2
 
     @property
     def dof(self):

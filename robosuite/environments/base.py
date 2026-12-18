@@ -49,7 +49,7 @@ class EnvMeta(type):
         cls = super().__new__(meta, name, bases, class_dict)
 
         # List all environments that should not be registered here.
-        _unregistered_envs = ["MujocoEnv", "RobotEnv", "ManipulationEnv", "TwoArmEnv"]
+        _unregistered_envs = ["MujocoEnv", "RobotEnv", "ManipulationEnv", "SingleArmEnv", "TwoArmEnv"]
 
         if cls.__name__ not in _unregistered_envs:
             register_env(cls)
@@ -142,7 +142,8 @@ class MujocoEnv(metaclass=EnvMeta):
         self.renderer_config = renderer_config
 
         self.seed = seed
-        self.rng = np.random.default_rng(seed)
+        # Unseeded envs follow numpy's global seed, as in robosuite 1.4
+        self.rng = np.random if seed is None else np.random.default_rng(seed)
 
         self._ep_meta = {}
 

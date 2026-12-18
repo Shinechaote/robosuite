@@ -2,7 +2,7 @@ from collections import OrderedDict
 
 import numpy as np
 
-from robosuite.environments.manipulation.manipulation_env import ManipulationEnv
+from robosuite.environments.manipulation.single_arm_env import SingleArmEnv
 from robosuite.models.arenas import TableArena
 from robosuite.models.objects import BoxObject
 from robosuite.models.tasks import ManipulationTask
@@ -12,7 +12,7 @@ from robosuite.utils.placement_samplers import UniformRandomSampler
 from robosuite.utils.transform_utils import convert_quat
 
 
-class Lift(ManipulationEnv):
+class Lift(SingleArmEnv):
     """
     This class corresponds to the lifting task for a single robot arm.
 
@@ -164,7 +164,7 @@ class Lift(ManipulationEnv):
         render_visual_mesh=True,
         render_gpu_device_id=-1,
         control_freq=20,
-        lite_physics=True,
+        lite_physics=False,
         horizon=1000,
         ignore_done=False,
         hard_reset=True,
@@ -376,16 +376,17 @@ class Lift(ManipulationEnv):
             def cube_quat(obs_cache):
                 return convert_quat(np.array(self.sim.data.body_xquat[self.cube_body_id]), to="xyzw")
 
-            sensors = [cube_pos, cube_quat]
+            pf = self.robots[0].robot_model.naming_prefix
 
-            arm_prefixes = self._get_arm_prefixes(self.robots[0], include_robot_name=False)
-            full_prefixes = self._get_arm_prefixes(self.robots[0])
+            @sensor(modality=modality)
+            def gripper_to_cube_pos(obs_cache):
+                return (
+                    obs_cache[f"{pf}eef_pos"] - obs_cache["cube_pos"]
+                    if f"{pf}eef_pos" in obs_cache and "cube_pos" in obs_cache
+                    else np.zeros(3)
+                )
 
-            # gripper to cube position sensor; one for each arm
-            sensors += [
-                self._get_obj_eef_sensor(full_pf, "cube_pos", f"{arm_pf}gripper_to_cube_pos", modality)
-                for arm_pf, full_pf in zip(arm_prefixes, full_prefixes)
-            ]
+            sensors = [cube_pos, cube_quat, gripper_to_cube_pos]
             names = [s.__name__ for s in sensors]
 
             # Create observables

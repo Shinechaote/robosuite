@@ -1,4 +1,5 @@
 from .parts.controller_factory import controller_factory, load_part_controller_config
+from .parts.controller_factory import load_part_controller_config as load_controller_config  # robosuite 1.4 name
 from .composite import composite_controller_factory, ALL_COMPOSITE_CONTROLLERS
 from .composite.composite_controller_factory import load_composite_controller_config
 

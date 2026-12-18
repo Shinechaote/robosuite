@@ -39,7 +39,7 @@ class ObjectPositionSampler:
         rng=None,
     ):
         if rng is None:
-            rng = np.random.default_rng()
+            rng = np.random
         self.rng = rng
         # Setup attributes
         self.name = name
